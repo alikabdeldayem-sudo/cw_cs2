@@ -49,6 +49,50 @@ def generate_subkeys(key64_bits):
         raise ValueError("Key must be 64 bits")
 
 
-key56 = _permute(key64_bits, PC1) # 56 bits
-C = key56[:28]
-D = key56[28:]
+    key56 = _permute(key64_bits, PC1) # 56 bits
+    C = key56[:28]
+    D = key56[28:]
+
+    subkeys = []
+    for shift in SHIFTS:
+        C = _left_rotate(C, shift)
+        D = _left_rotate(D, shift)
+        CD = C + D
+        subkey = _permute(CD, PC2) # 48 bits
+        subkeys.append(subkey)
+    return subkeys
+
+
+
+
+# Export helpers so other modules can import from key_gen
+permute = _permute
+left_rotate = _left_rotate
+
+
+
+
+# Utility conversions, bytes to bit 
+
+
+def bytes_to_bits(b: bytes):
+    out = []
+    for byte in b:
+        bits = [(byte >> i) & 1 for i in reversed(range(8))]
+        out.extend(bits)
+    return out
+
+
+
+
+def bits_to_bytes(bits: list):
+    if len(bits) % 8 != 0:
+        raise ValueError("bits length must be multiple of 8")
+    out = bytearray()
+    for i in range(0, len(bits), 8):
+        byte = 0
+    for bit in bits[i:i+8]:
+            yte = (byte << 1) | bit
+            out.append(byte)
+    return bytes(out)
+
