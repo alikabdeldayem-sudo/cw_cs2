@@ -13,15 +13,15 @@ PC2 = [14,17,11,24,1,5,3,28,15,6,21,10,
 
 LEFT_SHIFTS = [1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1]
 
-
+# This function rearranges bits based on a table (simple reordering)
 def _permute(bits, table):
     return [bits[i-1] for i in table]
 
-
+# Converts bytes (like b'ABC') into a long list of 0/1 bits
 def _left_shift(bits, n):
     return bits[n:] + bits[:n]
 
-
+# turns it back to bytes 
 def bytes_to_bits(b: bytes):
     return [(byte >> i) & 1 for byte in b for i in range(7, -1, -1)]
 
@@ -35,7 +35,7 @@ def bits_to_bytes(bits):
         out.append(byte)
     return bytes(out)
 
-
+# Creates 16 subkeys used in each DES round
 def generate_subkeys(key8: bytes):
     bits = bytes_to_bits(key8)
     key56 = _permute(bits, PC1)

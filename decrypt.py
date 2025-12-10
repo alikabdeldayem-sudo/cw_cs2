@@ -2,6 +2,7 @@ from key_gen import bytes_to_bits, bits_to_bytes, _permute, generate_subkeys
 from encrypt import f_function, IP, FP
 
 
+# Decrypt one 8-byte block (same as encrypt but reversed keys)
 
 def decrypt_block(block8: bytes, key8: bytes) -> bytes:
     bits = bytes_to_bits(block8)
