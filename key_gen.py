@@ -43,7 +43,7 @@ PC2 = [14,17,11,24,1,5, 3,28,15,6,21,10,
 # How many left shifts each round
 SHIFTS = [1,1,2,2,2,2,2,2, 1,2,2,2,2,2,2,1]
 
-
+LEFT_SHIFTS = SHIFTS 
 
 
 def generate_subkeys(key8):
@@ -56,13 +56,10 @@ def generate_subkeys(key8):
 
     subkeys = []
 
-    for shift in LEFT_SHIFTS:
-        # Left rotate
-        C = C[shift:] + C[:shift]
-        D = D[shift:] + D[:shift]
+    for s in LEFT_SHIFTS:  
+        C = _left_shift(C, s)
+        D = _left_shift(D, s)
+        subkeys.append(_permute(C + D, PC2))
 
-        # Combine and apply PC2 → 48-bit subkey
-        CD = C + D
-        subkeys.append(permute(CD, PC2))
 
     return subkeys
