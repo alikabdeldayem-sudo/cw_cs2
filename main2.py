@@ -1,56 +1,51 @@
 
-from key_gen import bytes_to_bits, bits_to_bytes
 from encrypt import encrypt_block
 from decrypt import decrypt_block
 
+# ZERO PADDING
+def pad_zero(data):
+    pad_len = (8 - (len(data) % 8)) % 8
+    return data + b"\x00" * pad_len
 
-BLOCK = 8
+def unpad_zero(data):
+    return data.rstrip(b"\x00")
 
 
-def encrypt_bytes(data: bytes, key: bytes) -> bytes:
-    if len(key) != 8:
-        raise ValueError(" the key has to be 8 bytes")
-    if len(data) % BLOCK != 0:
-        raise ValueError("the texts length must be in multiple of 8 bytes")
-
+def encrypt_bytes(data, key):
+    data = pad_zero(data)
     out = b""
     for i in range(0, len(data), 8):
         out += encrypt_block(data[i:i+8], key)
     return out
 
 
-
-
-
-
-def decrypt_bytes(data: bytes, key: bytes) -> bytes:
-    if len(key) != 8:
-        raise ValueError("the key must be only 8 bytes")
-    if len(data) % BLOCK != 0:
-        raise ValueError("Ciphertext length must be in a multiple of 8 bytes!!")
-
+def decrypt_bytes(data, key):
     out = b""
     for i in range(0, len(data), 8):
         out += decrypt_block(data[i:i+8], key)
-    return out
+    return unpad_zero(out)
 
 
-
+# Interactive mode
 if __name__ == "__main__":
-    print("DES Encryption/Decryption (8-byte blocks, no padding)")
+    print("DES Encryption/Decryption (Zero-Padding enabled)")
+
     mode = input("Select mode (e=encrypt, d=decrypt): ").strip().lower()
     key = input("Enter 8-byte key (ASCII): ").encode()
+
     if len(key) != 8:
         raise ValueError("Key must be exactly 8 bytes.")
-    text = input("Enter text (must be multiple of 8 bytes): ").encode()
-    if len(text) % 8 != 0:
-        raise ValueError("Input text must be multiple of 8 bytes.")
+
+    text = input("Enter text: ")
 
     if mode == "e":
-        result = encrypt_bytes(text, key)
-        print("Encrypted bytes:", result)
+        encrypted = encrypt_bytes(text.encode(), key)
+        print("Encrypted (hex):", encrypted.hex())
+
     elif mode == "d":
-        result = decrypt_bytes(text, key)
-        print("Decrypted text:", result.decode(errors='ignore'))
+        raw = bytes.fromhex(text)
+        decrypted = decrypt_bytes(raw, key)
+        print("Decrypted:", decrypted.decode(errors="ignore"))
+
     else:
         print("Invalid mode.")
