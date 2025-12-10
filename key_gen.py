@@ -43,8 +43,11 @@ PC2 = [14,17,11,24,1,5, 3,28,15,6,21,10,
 # How many left shifts each round
 SHIFTS = [1,1,2,2,2,2,2,2, 1,2,2,2,2,2,2,1]
 
-LEFT_SHIFTS = SHIFTS 
+_LEFT_SHIFTS = SHIFTS 
 
+LEFT_SHIFTS = SHIFTS
+
+_left_shift = SHIFTS
 
 def generate_subkeys(key8):
     key_bits = bytes_to_bits(key8)
