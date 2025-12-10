@@ -48,18 +48,28 @@ def bits_to_bytes(bits):
 
 
 
-def generate_subkeys(key8bytes):
-#Generate 16 DES subkeys from an 8-byte key.
-    bits = bytes_to_bits(key8bytes)
+def bits_to_bytes(bits):
+    if len(bits) % 8 != 0:
+        raise ValueError('bits length must be a multiple of 8')
+    out = bytearray()
+    for i in range(0, len(bits), 8):
+        byte = 0
+        for bit in bits[i:i+8]:
+            byte = (byte << 1) | bit
+        out.append(byte)
+    return bytes(out)
+
+
+def generate_subkeys(key8: bytes):
+    if len(key8) != 8:
+        raise ValueError('Key must be 8 bytes')
+    bits = bytes_to_bits(key8)
     key56 = _permute(bits, PC1)
     C = key56[:28]
     D = key56[28:]
-
-
-
     subkeys = []
     for s in SHIFTS:
         C = _left_shift(C, s)
         D = _left_shift(D, s)
-        subkeys.append(_permute(C+D, PC2))
+        subkeys.append(_permute(C + D, PC2))
     return subkeys

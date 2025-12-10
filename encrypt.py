@@ -1,4 +1,6 @@
 
+from key_gen import bytes_to_bits, bits_to_bytes, permute, generate_subkeys
+
 
 # Initial Permutation (IP)
 IP = [58,50,42,34,26,18,10,2,60,52,44,36,28,20,12,4,
@@ -100,28 +102,39 @@ SBOXES = [
 
 
 
-def f_function(R, subkey):
-    expanded = _permute(R, E)
-    xored = [a ^ b for a,b in zip(expanded, subkey)]
+def f_function(R, K):
+    # Expand 32→48
+    ER = permute(R, E)
 
+    # XOR with subkey
+    x = [a ^ b for a, b in zip(ER, K)]
+
+    # Apply S-boxes
     out = []
-    for i in range(8):
-        block = xored[i*6:(i+1)*6]
-        row = (block[0]<<1) | block[5]
-        col = (block[1]<<3) | (block[2]<<2) | (block[3]<<1) | block[4]
-        val = SBOX[i][row][col]
-        out += [(val>>j)&1 for j in (3,2,1,0)]
+    for box in range(8):
+        chunk = x[box*6:(box+1)*6]
+        row = (chunk[0] << 1) | chunk[5]
+        col = (chunk[1] << 3) | (chunk[2] << 2) | (chunk[3] << 1) | chunk[4]
+        val = SBOX[box][row][col]
+        out += [(val >> (3 - i)) & 1 for i in range(4)]
 
-    return _permute(out, P)
+    # Permutation P
+    return permute(out, P)
 
 
-
-
-def encrypt_block(block8, subkeys):
+def encrypt_block(block8, key8):
     bits = bytes_to_bits(block8)
-    bits = _permute(bits, IP)
-    L, R = bits[:32], bits[32:]
+    bits = permute(bits, IP)
 
-    for k in sub
+    L = bits[:32]
+    R = bits[32:]
 
+    subkeys = generate_subkeys(key8)
 
+    for k in subkeys:
+        new_L = R
+        new_R = [l ^ f for l, f in zip(L, f_function(R, k))]
+        L, R = new_L, new_R
+
+    final = permute(R + L, FP)
+    return bits_to_bytes(final)
